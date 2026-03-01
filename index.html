@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HADAL DESCENT</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- ═══ CINEMATIC SPLASH ═══ -->
+<div id="cinematic-splash">
+  <canvas id="splash-canvas"></canvas>
+  <div id="splash-title">HADAL<br>DESCENT</div>
+  <div id="splash-tagline">DESCEND UNTIL IT FINDS YOU</div>
+  <div id="splash-enter">▶ &nbsp; PRESS SPACE BAR TO PROCEED &nbsp; ◀</div>
+</div>
+
+<!-- ═══════════════════════════════════════════════
+     TUTORIAL OVERLAY — 5 pages
+═══════════════════════════════════════════════ -->
+<div id="tutorial">
+  <canvas id="tut-bg-canvas"></canvas>
+
+  <!-- dots -->
+  <div class="tut-dots" id="tut-dots" style="position:absolute;top:24px;left:50%;transform:translateX(-50%);z-index:10;margin:0;">
+    <div class="dot active" onclick="goPage(0)"></div>
+    <div class="dot" onclick="goPage(1)"></div>
+    <div class="dot" onclick="goPage(2)"></div>
+    <div class="dot" onclick="goPage(3)"></div>
+    <div class="dot" onclick="goPage(4)"></div>
+  </div>
+
+  <!-- ─── PAGE 0: INTRO ─── -->
+  <div class="tut-page active" id="tut-p0">
+    <div class="tut-title">HADAL<br>DESCENT</div>
+    <div class="tut-tagline">DESCEND UNTIL IT FINDS YOU</div>
+    <div class="tut-lore">
+      You are a lone diver descending into <em>classified waters</em>.<br>
+      Something ancient follows you from above.<br>
+      Navigate the debris. Collect what helps.<br>
+      Avoid what kills. <em>Do not stop moving.</em><br><br>
+      The deeper you go, the faster it hunts.
+    </div>
+    <div class="tut-nav">
+      <button class="tut-btn" onclick="goPage(1)"><span>NEXT ▶</span></button>
+      <button class="tut-btn-sec" onclick="skipTutorial()">SKIP TUTORIAL</button>
+    </div>
+  </div>
+
+  <!-- ─── PAGE 1: HUD ─── -->
+  <div class="tut-page" id="tut-p1">
+    <div class="page-label">01 / 04 — YOUR HUD</div>
+    <div class="tut-section-title">Reading the Interface</div>
+
+    <div class="hud-grid">
+      <div class="hud-card">
+        <div class="hud-icon" style="color:#00f2ff">📏</div>
+        <div class="hud-text">
+          <h4>DEPTH METER</h4>
+          <p>Top-left. Shows how far you've descended in <span>metres</span>. This is your score. The deeper the better.</p>
+        </div>
+      </div>
+      <div class="hud-card">
+        <div class="hud-icon" style="color:#fff">🔢</div>
+        <div class="hud-text">
+          <h4>LEVEL</h4>
+          <p>Centre top. Shows which <span>biome zone</span> you're in. Higher = darker, faster, deadlier.</p>
+        </div>
+      </div>
+      <div class="hud-card">
+        <div class="hud-icon" style="color:#ff4444">🦈</div>
+        <div class="hud-text">
+          <h4>THREAT BAR</h4>
+          <p>Right edge, vertical. Fills red as the shark <span>closes the gap</span>. When it fills — you're dead.</p>
+        </div>
+      </div>
+      <div class="hud-card">
+        <div class="hud-icon" style="color:#00f2ff">📊</div>
+        <div class="hud-text">
+          <h4>DEPTH FILL</h4>
+          <p>Left edge, vertical. Fills as you approach <span>maximum depth</span> (2200m = Level 5).</p>
+        </div>
+      </div>
+      <div class="hud-card">
+        <div class="hud-icon" style="color:#ffdd00">✖</div>
+        <div class="hud-text">
+          <h4>COMBO</h4>
+          <p>Right side, large number. Increases when you <span>narrowly dodge</span> obstacles without hitting them.</p>
+        </div>
+      </div>
+      <div class="hud-card">
+        <div class="hud-icon" style="color:#aaffcc">⬡</div>
+        <div class="hud-text">
+          <h4>POWERUP SLOT</h4>
+          <p>Bottom centre. Shows your <span>active powerup</span> and its remaining duration in seconds.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="tut-nav">
+      <button class="tut-btn-sec" onclick="goPage(0)">◀ BACK</button>
+      <button class="tut-btn" onclick="goPage(2)"><span>NEXT ▶</span></button>
+    </div>
+  </div>
+
+  <!-- ─── PAGE 2: OBSTACLES ─── -->
+  <div class="tut-page" id="tut-p2">
+    <div class="page-label">02 / 04 — OBSTACLES</div>
+    <div class="tut-section-title">What Will Kill You</div>
+
+    <div class="obs-grid">
+      <div class="obs-card" style="border-color:rgba(136,204,255,0.3)">
+        <span class="obs-shape" style="color:#88ccff">⬡</span>
+        <div class="obs-name" style="color:#88ccff">GLASS BOTTLE</div>
+        <div class="obs-desc">Spinning translucent cylinder with cone cap. Small but erratic. Rotates constantly.</div>
+        <div class="obs-hit hit-low">LOW THREAT</div>
+      </div>
+      <div class="obs-card" style="border-color:rgba(255,60,60,0.3)">
+        <span class="obs-shape" style="color:#ff3333">⬛</span>
+        <div class="obs-name" style="color:#ff3333">METAL CAN</div>
+        <div class="obs-desc">Red metallic cylinder. Spins aggressively. Glows faint red. Common at all depths.</div>
+        <div class="obs-hit hit-low">LOW THREAT</div>
+      </div>
+      <div class="obs-card" style="border-color:rgba(200,200,200,0.25)">
+        <span class="obs-shape" style="color:#cccccc">⊞</span>
+        <div class="obs-name" style="color:#cccccc">FISHING NET</div>
+        <div class="obs-desc">Large flat wireframe square. Huge hitbox. Hard to avoid in narrow passages.</div>
+        <div class="obs-hit hit-high">HIGH THREAT</div>
+      </div>
+      <div class="obs-card" style="border-color:rgba(30,180,30,0.3)">
+        <span class="obs-shape" style="color:#22bb22">▲</span>
+        <div class="obs-name" style="color:#22bb22">KELP STALK</div>
+        <div class="obs-desc">Green vertical cone that sways side-to-side. Position shifts — watch the rhythm.</div>
+        <div class="obs-hit hit-med">MED THREAT</div>
+      </div>
+      <div class="obs-card" style="border-color:rgba(255,100,60,0.3)">
+        <span class="obs-shape" style="color:#ff6644">◆</span>
+        <div class="obs-name" style="color:#ff6644">CORAL SPIKE</div>
+        <div class="obs-desc">Orange/red cone cluster. Static but packed. More appear in deeper biomes.</div>
+        <div class="obs-hit hit-med">MED THREAT</div>
+      </div>
+      <div class="obs-card" style="border-color:rgba(180,130,60,0.3)">
+        <span class="obs-shape" style="color:#cc9944">━</span>
+        <div class="obs-name" style="color:#cc9944">ROPE / PIPE</div>
+        <div class="obs-desc">Brown rope or silver pipe stretched across the tunnel. Easy alone, deadly in groups.</div>
+        <div class="obs-hit hit-med">MED THREAT</div>
+      </div>
+      <div class="obs-card" style="border-color:rgba(140,80,40,0.35)">
+        <span class="obs-shape" style="color:#994422">🛢</span>
+        <div class="obs-name" style="color:#994422">BARREL</div>
+        <div class="obs-desc">Large rotating brown cylinder. Biggest single hitbox. Appears in wreck and trench zones.</div>
+        <div class="obs-hit hit-high">HIGH THREAT</div>
+      </div>
+      <div class="obs-card" style="border-color:rgba(100,100,120,0.3)" style="grid-column:span 2;">
+        <span class="obs-shape" style="color:#8899aa">〰</span>
+        <div class="obs-name" style="color:#8899aa">NEAR MISS</div>
+        <div class="obs-desc">Graze an obstacle without hitting it to earn combo points. Stack combos for score multiplier.</div>
+        <div class="obs-hit" style="background:rgba(255,220,0,0.1);color:#ffdd00;">BONUS ★</div>
+      </div>
+    </div>
+
+    <div class="tut-nav">
+      <button class="tut-btn-sec" onclick="goPage(1)">◀ BACK</button>
+      <button class="tut-btn" onclick="goPage(3)"><span>NEXT ▶</span></button>
+    </div>
+  </div>
+
+  <!-- ─── PAGE 3: POWERUPS ─── -->
+  <div class="tut-page" id="tut-p3">
+    <div class="page-label">03 / 04 — POWERUPS</div>
+    <div class="tut-section-title">Glowing Objects in Your Path</div>
+
+    <div class="pu-grid">
+      <div class="pu-card good">
+        <div class="pu-hdr">
+          <span class="pu-emoji">⚡</span>
+          <span class="pu-label">SPEED BURST</span>
+          <span class="pu-badge">GOOD</span>
+        </div>
+        <div class="pu-info">Turbo-charges your movement. Pull away from the shark fast. Use to escape tight spots.</div>
+        <div class="pu-dur">DURATION: 4 SECONDS</div>
+      </div>
+      <div class="pu-card good">
+        <div class="pu-hdr">
+          <span class="pu-emoji">🛡</span>
+          <span class="pu-label">SHIELD</span>
+          <span class="pu-badge">GOOD</span>
+        </div>
+        <div class="pu-info">Blue bubble surrounds you. Absorbs ONE hit from obstacle or shark. Screen glows blue.</div>
+        <div class="pu-dur">DURATION: 6 SECONDS</div>
+      </div>
+      <div class="pu-card good">
+        <div class="pu-hdr">
+          <span class="pu-emoji">📡</span>
+          <span class="pu-label">SONAR PULSE</span>
+          <span class="pu-badge">GOOD</span>
+        </div>
+        <div class="pu-info">All obstacles glow bright. See them before the fog hides them. Navigate with confidence.</div>
+        <div class="pu-dur">DURATION: 5 SECONDS</div>
+      </div>
+      <div class="pu-card bad">
+        <div class="pu-hdr">
+          <span class="pu-emoji">🌀</span>
+          <span class="pu-label">SLOW CURSE</span>
+          <span class="pu-badge">CURSE</span>
+        </div>
+        <div class="pu-info">Your movement drops to a crawl. The shark gains ground quickly. Stay calm. It ends.</div>
+        <div class="pu-dur">DURATION: 5 SECONDS</div>
+      </div>
+      <div class="pu-card bad">
+        <div class="pu-hdr">
+          <span class="pu-emoji">💀</span>
+          <span class="pu-label">REVERSED!</span>
+          <span class="pu-badge">CURSE</span>
+        </div>
+        <div class="pu-info">Controls flip. Left is right, up is down. Red screen shake. The deadliest curse.</div>
+        <div class="pu-dur">DURATION: 3 SECONDS</div>
+      </div>
+      <div class="pu-card bad">
+        <div class="pu-hdr">
+          <span class="pu-emoji">🦑</span>
+          <span class="pu-label">INK CLOUD</span>
+          <span class="pu-badge">CURSE</span>
+        </div>
+        <div class="pu-info">Screen goes nearly black. Navigate by memory and instinct. Obstacles are invisible.</div>
+        <div class="pu-dur">DURATION: 5 SECONDS</div>
+      </div>
+    </div>
+
+    <p style="font-family:'Share Tech Mono',monospace;font-size:10px;color:rgba(180,172,160,0.35);letter-spacing:2px;margin-bottom:16px;">
+      ◈ Good powerups = Octahedron (8-sided) &nbsp;|&nbsp; Curse powerups = Tetrahedron (4-sided, sharp) ◈
+    </p>
+
+    <div class="tut-nav">
+      <button class="tut-btn-sec" onclick="goPage(2)">◀ BACK</button>
+      <button class="tut-btn" onclick="goPage(4)"><span>NEXT ▶</span></button>
+    </div>
+  </div>
+
+  <!-- ─── PAGE 4: LEVELS + CONTROLS ─── -->
+  <div class="tut-page" id="tut-p4">
+    <div class="page-label">04 / 04 — LEVELS & CONTROLS</div>
+    <div class="tut-section-title">The Descent</div>
+
+    <div class="level-list">
+      <div class="level-row" style="border-color:#00f2ff">
+        <div class="level-num" style="color:#00f2ff">1</div>
+        <div class="level-info">
+          <div class="level-name-text" style="color:#00f2ff">COASTAL SHALLOWS</div>
+          <div class="level-sub-text">Warm water. False safety. Cyan-lit tunnel walls.</div>
+          <div class="level-pills">
+            <span class="lpill">3 obstacles / segment</span>
+            <span class="lpill">Slow shark</span>
+            <span class="lpill">Good visibility</span>
+          </div>
+        </div>
+        <div class="level-starts" style="color:rgba(0,242,255,0.4)">0 – 300m</div>
+      </div>
+      <div class="level-row" style="border-color:#44ff88">
+        <div class="level-num" style="color:#44ff88">2</div>
+        <div class="level-info">
+          <div class="level-name-text" style="color:#44ff88">KELP FOREST</div>
+          <div class="level-sub-text">Green labyrinth. More kelp stalks and ropes.</div>
+          <div class="level-pills">
+            <span class="lpill">4 obstacles / segment</span>
+            <span class="lpill">More kelp</span>
+            <span class="lpill">Darker fog</span>
+          </div>
+        </div>
+        <div class="level-starts" style="color:rgba(68,255,136,0.4)">300 – 700m</div>
+      </div>
+      <div class="level-row" style="border-color:#ff8800">
+        <div class="level-num" style="color:#ff8800">3</div>
+        <div class="level-info">
+          <div class="level-name-text" style="color:#ff8800">SHIPWRECK ZONE</div>
+          <div class="level-sub-text">Rust and silence. Barrels and pipes dominate.</div>
+          <div class="level-pills">
+            <span class="lpill">5 obstacles / segment</span>
+            <span class="lpill">Fast shark</span>
+            <span class="lpill">Dense wreckage</span>
+          </div>
+        </div>
+        <div class="level-starts" style="color:rgba(255,136,0,0.4)">700 – 1300m</div>
+      </div>
+      <div class="level-row" style="border-color:#8866ff">
+        <div class="level-num" style="color:#8866ff">4</div>
+        <div class="level-info">
+          <div class="level-name-text" style="color:#8866ff">THE DEEP TRENCH</div>
+          <div class="level-sub-text">No light. No mercy. Walls are nearly invisible.</div>
+          <div class="level-pills">
+            <span class="lpill">6 obstacles / segment</span>
+            <span class="lpill">Very fast shark</span>
+            <span class="lpill">Thick fog</span>
+          </div>
+        </div>
+        <div class="level-starts" style="color:rgba(136,102,255,0.4)">1300 – 2200m</div>
+      </div>
+      <div class="level-row" style="border-color:#ff0044">
+        <div class="level-num" style="color:#ff0044">5</div>
+        <div class="level-info">
+          <div class="level-name-text" style="color:#ff0044">THE ABYSS</div>
+          <div class="level-sub-text">You should not be here. Endless. Brutal. No exit.</div>
+          <div class="level-pills">
+            <span class="lpill">8+ obstacles / segment</span>
+            <span class="lpill">Maximum shark speed</span>
+            <span class="lpill">Almost blind</span>
+          </div>
+        </div>
+        <div class="level-starts" style="color:rgba(255,0,68,0.4)">2200m → ∞</div>
+      </div>
+    </div>
+
+    <div style="margin-bottom:18px;font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:5px;color:rgba(160,148,132,0.5)">CONTROLS</div>
+    <div class="ctrl-grid">
+      <div class="ctrl-row">
+        <div class="ctrl-keys"><span class="key">W</span><span class="key">A</span><span class="key">S</span><span class="key">D</span></div>
+        <div class="ctrl-desc">Move your diver</div>
+      </div>
+      <div class="ctrl-row">
+        <div class="ctrl-keys"><span class="key">↑</span><span class="key">←</span><span class="key">↓</span><span class="key">→</span></div>
+        <div class="ctrl-desc">Move your diver</div>
+      </div>
+      <div class="ctrl-row">
+        <div class="ctrl-keys"><span class="key">SHIFT</span></div>
+        <div class="ctrl-desc">Sprint / burst speed</div>
+      </div>
+      <div class="ctrl-row">
+        <div class="ctrl-keys"><span class="key">DRAG</span></div>
+        <div class="ctrl-desc">Rotate the camera</div>
+      </div>
+    </div>
+
+    <div class="tut-nav">
+      <button class="tut-btn-sec" onclick="goPage(3)">◀ BACK</button>
+      <button class="tut-btn" onclick="startFromTutorial()"><span>▶ DIVE IN</span></button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════
+     GAME
+═══════════════════════════════════════════════ -->
+<div id="hud">
+  <div id="top-bar">
+    <div class="stat-block"><div class="stat-label">Depth</div><div class="stat-value" id="score-display">0 m</div></div>
+    <div class="stat-block" style="text-align:center"><div class="stat-label">Level</div><div class="stat-value" id="level-display" style="color:#fff">1</div></div>
+    <div class="stat-block" style="text-align:center" id="survive-block"><div class="stat-label">Time</div><div class="stat-value" id="time-display" style="color:#a0c8e0;text-shadow:none;font-size:16px;margin-top:4px">0:00</div></div><div class="stat-block" style="text-align:right"><div class="stat-label">Record</div><div class="stat-value" id="record-display">0 m</div></div>
+  </div>
+</div>
+<div id="depth-meter"><div id="depth-fill"></div></div>
+<div id="threat-bar-wrap"><span class="threat-label">THREAT</span><div id="threat-bar"><div id="threat-fill"></div></div></div>
+<div id="pu-wrap"><div id="pu-slot"><div id="pu-icon">?</div><div id="pu-timer"></div></div></div>
+<div id="combo-display"><div id="combo-number">x1</div><div id="combo-label">COMBO</div></div>
+<div id="level-banner"><div id="level-name">LEVEL 1</div><div id="level-sub">COASTAL SHALLOWS</div></div>
+<div id="blood-overlay"></div>
+<div id="ink-overlay"></div>
+<div id="shield-visual"></div>
+<div id="vignette"></div>
+<div id="dof-blur"></div>
+<div id="water-overlay"></div>
+<canvas id="bio-canvas"></canvas>
+<div id="bio-canvas-wrap"></div>
+<div id="speed-lines"><canvas id="speed-canvas"></canvas></div>
+<div id="distort-overlay"></div>
+<div id="milestone-popup"><div id="milestone-depth"></div><div id="milestone-text"></div></div>
+<div id="death-blackout" style="position:fixed;inset:0;background:#000;pointer-events:none;z-index:49;opacity:0;transition:opacity 0.3s;"></div>
+<div id="pickup-notif">⚡ BOOST</div>
+<div id="biome-label">COASTAL SHALLOWS</div>
+<div id="menu">
+  <div id="menu-title">HADAL<br>DESCENT</div>
+  <div id="menu-sub">DESCEND UNTIL IT FINDS YOU</div>
+  <button class="menu-btn" id="start-btn">▶ DIVE AGAIN</button>
+  <div id="menu-stats">
+    <div class="ms-item"><div class="ms-val" id="ms-record">0</div><div class="ms-lbl">Best Depth</div></div>
+    <div class="ms-item"><div class="ms-val" id="ms-deaths">0</div><div class="ms-lbl">Deaths</div></div>
+  </div>
+  <div id="menu-death-msg"></div>
+</div>
+<div id="controls-hint">WASD / ARROWS — MOVE &nbsp;|&nbsp; SHIFT — BURST &nbsp;|&nbsp; DRAG — ROTATE CAM &nbsp;|&nbsp; SCROLL — ZOOM</div>
+
+<script src="script.js"></script>
+</body>
+</html>
